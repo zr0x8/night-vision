@@ -1,8 +1,7 @@
 package gg.zr0x8.nightvision.mixin;
 
-
 import com.mojang.authlib.GameProfile;
-import gg.zr0x8.nightvision.Config;
+import gg.zr0x8.nightvision.ModConfig;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.world.ClientWorld;
@@ -20,10 +19,10 @@ public class ClientPlayerEntityMixin extends AbstractClientPlayerEntity {
 
     @Override
     public boolean hasStatusEffect(RegistryEntry<StatusEffect> effect) {
-        if(effect == StatusEffects.BLINDNESS && Config.getConfigData().no_blindness)
+        if(effect == StatusEffects.BLINDNESS && ModConfig.getConfigData().no_blindness)
             return false;
 
-        if(effect == StatusEffects.DARKNESS && Config.getConfigData().no_blindness)
+        if(effect == StatusEffects.DARKNESS && ModConfig.getConfigData().no_blindness)
             return false;
 
         return super.hasStatusEffect(effect);

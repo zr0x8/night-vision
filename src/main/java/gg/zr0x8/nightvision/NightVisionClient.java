@@ -14,28 +14,36 @@ import org.lwjgl.glfw.GLFW;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
+import net.minecraft.util.Identifier;
+import org.lwjgl.glfw.GLFW;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Environment(EnvType.CLIENT)
-
 public class NightVisionClient implements ClientModInitializer {
     public static final Logger logger = LoggerFactory.getLogger("night-vision");
+    public static final KeyBinding.Category CATEGORY = KeyBinding.Category.create(
+            Identifier.of("nightvision", "keybinds")
+    );
     private static KeyBinding toggle_key;
-    public static Config.ConfigData config_data;
+    public static ModConfig.ConfigData config_data;
+
     @Override
     public void onInitializeClient() {
         logger.info("hi gang!");
-        config_data = Config.getConfigData();
+        config_data = ModConfig.getConfigData();
 
         toggle_key = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "toggle night vision",
+                "key.nightvision.toggle",
                 InputUtil.Type.KEYSYM,
                 GLFW.GLFW_KEY_UNKNOWN,
-                "night vision"
+                CATEGORY
         ));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (toggle_key.wasPressed()) {
-                Config.ConfigData cfg = Config.getConfigData();
+                ModConfig.ConfigData cfg = ModConfig.getConfigData();
                 cfg.no_blindness = !cfg.no_blindness;
                 cfg.save();
 

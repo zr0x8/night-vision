@@ -4,7 +4,7 @@ import com.google.gson.Gson;
 import me.shedaniel.clothconfig2.api.ConfigBuilder;
 import me.shedaniel.clothconfig2.api.ConfigCategory;
 import me.shedaniel.clothconfig2.api.ConfigEntryBuilder;
-import net.minecraft.client.MinecraftClient;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
@@ -14,11 +14,10 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 
-public class Config {
-    private static final Path config_dir = Paths.get(MinecraftClient.getInstance().runDirectory.getPath() + "/config");
-    private static final Path config_file = Paths.get(config_dir + "/night-vision.json");
+public class ModConfig {
+    private static final Path config_dir = FabricLoader.getInstance().getConfigDir();
+    private static final Path config_file = config_dir.resolve("night-vision.json");
     private static ConfigData config_data;
 
     public static ConfigData getConfigData() {
