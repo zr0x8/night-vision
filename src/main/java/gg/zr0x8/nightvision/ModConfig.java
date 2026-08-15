@@ -1,6 +1,7 @@
 package gg.zr0x8.nightvision;
 
 import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import me.shedaniel.clothconfig2.api.ConfigBuilder;
 import me.shedaniel.clothconfig2.api.ConfigCategory;
 import me.shedaniel.clothconfig2.api.ConfigEntryBuilder;
@@ -9,13 +10,14 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 
-import java.io.FileReader;
-import java.io.FileWriter;
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
 public class ModConfig {
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Path config_dir = FabricLoader.getInstance().getConfigDir();
     private static final Path config_file = config_dir.resolve("night-vision.json");
     private static ConfigData config_data;
@@ -23,45 +25,38 @@ public class ModConfig {
     public static ConfigData getConfigData() {
         if (config_data != null) return config_data;
 
-        try {
-            if (!Files.exists(config_file)) {
-                Files.createDirectories(config_dir);
-                Files.createFile(config_file);
-                config_data = ConfigData.getDefault();
-                config_data.save();
-                return config_data;
+        if (Files.exists(config_file)) {
+            try (BufferedReader reader = Files.newBufferedReader(config_file)) {
+                config_data = GSON.fromJson(reader, ConfigData.class);
+            } catch (Exception e) {
+                e.printStackTrace();
             }
-        } catch (IOException e) {
-            e.printStackTrace();
-            config_data = ConfigData.getDefault();
-            return config_data;
         }
-        try {
-            Gson gson = new Gson();
-            FileReader reader = new FileReader(config_file.toFile());
-            config_data = gson.fromJson(reader, ConfigData.class);
-        } catch (IOException e) {
-            e.printStackTrace();
+
+        if (config_data == null) {
             config_data = ConfigData.getDefault();
+            config_data.save();
         }
+
         return config_data;
     }
 
     public static Screen createConfigScreen(Screen parent) {
+        ConfigData data = getConfigData();
         ConfigBuilder builder = ConfigBuilder.create().setParentScreen(parent).setTitle(Text.of("night vision"));
 
         ConfigCategory general = builder.getOrCreateCategory(Text.of("general configuration"));
 
         ConfigEntryBuilder entryBuilder = builder.entryBuilder();
 
-        general.addEntry(entryBuilder.startBooleanToggle(Text.of("u want no blind?"), config_data.no_blindness)
+        general.addEntry(entryBuilder.startBooleanToggle(Text.of("u want no blind?"), data.no_blindness)
                 .setDefaultValue(false)
                 .setYesNoTextSupplier(value->value
                         ? Text.literal("yh bro").formatted(Formatting.GREEN)
                         : Text.literal("hell na").formatted(Formatting.RED))
-                .setSaveConsumer(newValue -> config_data.no_blindness = newValue).build());
+                .setSaveConsumer(newValue -> data.no_blindness = newValue).build());
 
-        builder.setSavingRunnable(config_data::save);
+        builder.setSavingRunnable(data::save);
 
         return builder.build();
     }
@@ -79,13 +74,12 @@ public class ModConfig {
 
         public void save() {
             try {
-                Gson gson = new Gson();
-                FileWriter writer = new FileWriter(config_file.toFile());
-                gson.toJson(this, writer);
-                writer.flush();
-                writer.close();
+                Files.createDirectories(config_dir);
+                try (BufferedWriter writer = Files.newBufferedWriter(config_file)) {
+                    GSON.toJson(this, writer);
+                }
             } catch (IOException e) {
-                throw new RuntimeException(e);
+                e.printStackTrace();
             }
         }
     }
